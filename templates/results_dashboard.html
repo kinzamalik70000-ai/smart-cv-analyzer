@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Analysis Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    body { background: #0d1118; color: #e7edf8; font-family: 'Inter', sans-serif; }
+    .page-shell { min-height: 100vh; padding: 32px; display: flex; justify-content: center; }
+    .dashboard-panel { width: min(1140px, 100%); display: grid; gap: 24px; }
+    .card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 24px; }
+    .header-row { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+    .header-row h1 { margin: 0; font-size: clamp(1.8rem, 2.8vw, 2.6rem); }
+    .header-row p { margin: 8px 0 0; color: #a4b0d6; max-width: 640px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; }
+    .skill-bar { display: grid; gap: 8px; margin-top: 16px; }
+    .skill-item { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: center; }
+    .skill-label { color: #c7d3ef; font-size: 0.95rem; }
+    .progress-track { width: 100%; height: 12px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4f46e5, #7c3aed); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .badge { display: inline-flex; align-items: center; justify-content: center; padding: 10px 14px; border-radius: 999px; background: rgba(34,197,94,0.15); color: #d1fae5; font-weight: 600; }
+    .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .radar-list { display: grid; gap: 12px; }
+    .radar-row { display: flex; justify-content: space-between; gap: 14px; align-items: center; }
+    .radar-label { color: #c7d3ef; }
+    .radar-value { width: 70px; text-align: right; color: #dbeafe; font-weight: 700; }
+    .score-big { font-size: clamp(2.5rem, 5vw, 4rem); margin: 0; letter-spacing: -0.04em; }
+    .score-meta { color: #a4b0d6; margin-top: 10px; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+    .button-row a, .button-row button { display: inline-flex; align-items: center; justify-content: center; padding: 12px 18px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #f8fafc; text-decoration: none; font-weight: 600; cursor: pointer; }
+    .button-row a.primary, .button-row button.primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); border-color: transparent; }
+    .upload-section { display: grid; gap: 16px; margin-bottom: 24px; }
+    .file-input-wrapper { position: relative; }
+    .file-input-wrapper input[type="file"] { display: none; }
+    .file-input-label { display: inline-flex; align-items: center; justify-content: center; padding: 12px 18px; border-radius: 14px; border: 2px dashed rgba(255,255,255,0.3); background: rgba(255,255,255,0.02); color: #f8fafc; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+    .file-input-label:hover { border-color: rgba(99,102,241,0.5); background: rgba(99,102,241,0.1); }
+    .loading { opacity: 0.6; pointer-events: none; }
+    .hidden { display: none; }
+    .error-msg { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fecaca; padding: 12px; border-radius: 8px; margin: 12px 0; }
+    .success-msg { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: #86efac; padding: 12px; border-radius: 8px; margin: 12px 0; }
+    @media (max-width: 860px) { .grid-2, .chart-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <main class="dashboard-panel">
+      <section class="card header-row">
+        <div>
+          <h1>Resume Analysis Dashboard</h1>
+          <p>Upload your CV to get analyzed results on ATS score, skill matches, and strengths.</p>
+        </div>
+        <div class="button-row">
+          <a class="primary" href="/missing-skills">Missing Skills Path</a>
+          <a href="/analyzer">Open Analyzer</a>
+          <a href="/ai-suggestions">AI Suggestions</a>
+          <a href="/cv-history">CV History</a>
+          <a href="/industry-score">Industry Score</a>
+        </div>
+      </section>
+
+      <!-- Upload Section -->
+      <section class="card upload-section">
+        <div>
+          <h2 style="margin:0 0 16px;">Upload Your CV</h2>
+          <p style="color: #a4b0d6; margin: 0 0 16px;">Upload a PDF or DOCX file to analyze your resume</p>
+          <div class="file-input-wrapper">
+            <input type="file" id="cvFile" accept=".pdf,.docx" />
+            <label for="cvFile" class="file-input-label">📁 Choose CV File (PDF or DOCX)</label>
+          </div>
+          <div id="errorMsg" class="error-msg hidden"></div>
+          <div id="successMsg" class="success-msg hidden"></div>
+          <div id="loadingMsg" style="color: #60a5fa; margin-top: 12px; display: none;">⏳ Analyzing your CV...</div>
+        </div>
+      </section>
+
+      <!-- Results Section (Hidden until analysis) -->
+      <section id="resultsSection" class="hidden">
+        <section class="card grid-2">
+          <div>
+            <h2 style="margin:0 0 16px;">Overall Score</h2>
+            <p class="score-big" id="overallScore">--</p>
+            <p class="score-meta">Based on ATS, Skills, and Job Match analysis.</p>
+            <div class="progress-track" style="margin-top: 24px;"><div class="progress-fill" id="overallFill" style="width: 0%;"></div></div>
+          </div>
+          <div>
+            <h2 style="margin:0 0 16px;">ATS Score</h2>
+            <p class="score-big" id="atsScore">--</p>
+            <p class="score-meta">Your resume formatting and structure compatibility.</p>
+            <div class="progress-track" style="margin-top: 24px;"><div class="progress-fill" id="atsFill" style="width: 0%;"></div></div>
+          </div>
+        </section>
+
+        <section class="card grid-2">
+          <div>
+            <h2 style="margin:0 0 16px;">Skills Score</h2>
+            <p class="score-big" id="skillsScore">--</p>
+            <p class="score-meta">Number and quality of detected technical skills.</p>
+            <div class="progress-track" style="margin-top: 24px;"><div class="progress-fill" id="skillsFill" style="width: 0%;"></div></div>
+          </div>
+          <div>
+            <h2 style="margin:0 0 16px;">Job Match Score</h2>
+            <p class="score-big" id="jobMatchScore">--</p>
+            <p class="score-meta">Alignment with typical job requirements.</p>
+            <div class="progress-track" style="margin-top: 24px;"><div class="progress-fill" id="jobMatchFill" style="width: 0%;"></div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 style="margin:0 0 16px;">Detected Skills</h2>
+          <div class="badge-row" id="skillsBadges">
+            <!-- Skills will be populated here -->
+          </div>
+          <p class="score-meta" style="margin-top: 16px;" id="skillsCount">Total Skills: 0</p>
+        </section>
+
+        <section class="card chart-grid">
+          <div>
+            <h2 style="margin:0 0 16px;">Skills Breakdown</h2>
+            <div class="skill-bar" id="skillsBar">
+              <!-- Skills bars will be populated here -->
+            </div>
+          </div>
+          <div>
+            <h2 style="margin:0 0 16px;">Analysis Summary</h2>
+            <div class="radar-list" id="analysisRadar">
+              <!-- Analysis summary will be populated here -->
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 style="margin:0 0 16px;">Improvement Suggestions</h2>
+          <div id="suggestionsBox" style="display: grid; gap: 16px;">
+            <!-- Suggestions will be populated here -->
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Set PDF.js worker
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const cvFileInput = document.getElementById('cvFile');
+    const errorMsg = document.getElementById('errorMsg');
+    const successMsg = document.getElementById('successMsg');
+    const loadingMsg = document.getElementById('loadingMsg');
+    const resultsSection = document.getElementById('resultsSection');
+
+    cvFileInput.addEventListener('change', handleFileUpload);
+
+    async function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      errorMsg.classList.add('hidden');
+      successMsg.classList.add('hidden');
+      loadingMsg.style.display = 'block';
+      resultsSection.classList.add('hidden');
+
+      try {
+        let resumeText = '';
+
+        if (file.type === 'application/pdf') {
+          resumeText = await extractPdfText(file);
+        } else if (file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+          resumeText = await extractDocxText(file);
+        } else {
+          throw new Error('Only PDF and DOCX files are supported');
+        }
+
+        if (!resumeText || resumeText.trim().length < 50) {
+          throw new Error('Could not extract text from file or file is too short');
+        }
+
+        await analyzeCV(resumeText);
+        successMsg.textContent = '✓ Analysis completed successfully!';
+        successMsg.classList.remove('hidden');
+        resultsSection.classList.remove('hidden');
+      } catch (error) {
+        errorMsg.textContent = '✗ Error: ' + error.message;
+        errorMsg.classList.remove('hidden');
+      } finally {
+        loadingMsg.style.display = 'none';
+      }
+    }
+
+    async function extractPdfText(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let text = '';
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const textContent = await page.getTextContent();
+        text += textContent.items.map(item => item.str).join(' ') + '\n';
+      }
+
+      return text;
+    }
+
+    async function extractDocxText(file) {
+      // For DOCX, we'll use a simple approach - send to backend
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await fetch('/extract-text', {
+        method: 'POST',
+        body: formData
+      });
+      if (!response.ok) throw new Error('Could not extract DOCX text');
+      const data = await response.json();
+      return data.text;
+    }
+
+    async function analyzeCV(resumeText) {
+      const response = await fetch('/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ resume_text: resumeText })
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Analysis failed');
+      }
+
+      const results = await response.json();
+      displayResults(results);
+    }
+
+    function displayResults(results) {
+      // Update scores
+      document.getElementById('overallScore').textContent = results.overall_score + '%';
+      document.getElementById('atsScore').textContent = results.ats_score + '%';
+      document.getElementById('skillsScore').textContent = results.skills_score + '%';
+      document.getElementById('jobMatchScore').textContent = results.job_match_score + '%';
+
+      // Update progress bars
+      document.getElementById('overallFill').style.width = results.overall_score + '%';
+      document.getElementById('atsFill').style.width = results.ats_score + '%';
+      document.getElementById('skillsFill').style.width = results.skills_score + '%';
+      document.getElementById('jobMatchFill').style.width = results.job_match_score + '%';
+
+      // Display detected skills
+      const skillsBadges = document.getElementById('skillsBadges');
+      skillsBadges.innerHTML = '';
+      results.skills_found.forEach(skill => {
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = skill;
+        skillsBadges.appendChild(badge);
+      });
+      document.getElementById('skillsCount').textContent = `Total Skills Detected: ${results.skills_found.length}`;
+
+      // Display skills breakdown (top 5)
+      const skillsBar = document.getElementById('skillsBar');
+      skillsBar.innerHTML = '';
+      const topSkills = results.skills_found.slice(0, 5);
+      topSkills.forEach((skill, idx) => {
+        const score = Math.max(50, Math.min(95, 60 + idx * 5));
+        skillsBar.innerHTML += `
+          <div class="skill-item"><span class="skill-label">${skill}</span><span class="radar-value">${score}%</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width: ${score}%;"></div></div>
+        `;
+      });
+
+      // Display analysis summary
+      const analysisRadar = document.getElementById('analysisRadar');
+      analysisRadar.innerHTML = `
+        <div class="radar-row"><span class="radar-label">Overall Match</span><span class="radar-value">${results.overall_score}%</span></div>
+        <div class="radar-row"><span class="radar-label">ATS Compatible</span><span class="radar-value">${results.ats_score}%</span></div>
+        <div class="radar-row"><span class="radar-label">Skills Quality</span><span class="radar-value">${results.skills_score}%</span></div>
+        <div class="radar-row"><span class="radar-label">Job Alignment</span><span class="radar-value">${results.job_match_score}%</span></div>
+      `;
+
+      // Display suggestions
+      const suggestionsBox = document.getElementById('suggestionsBox');
+      suggestionsBox.innerHTML = '';
+      if (results.suggestions && results.suggestions.length > 0) {
+        results.suggestions.forEach(suggestion => {
+          const suggestionDiv = document.createElement('div');
+          suggestionDiv.style.cssText = 'background: rgba(99,102,241,0.1); padding: 14px; border-radius: 12px; border-left: 3px solid #6366f1;';
+          suggestionDiv.innerHTML = `
+            <h3 style="margin: 0 0 6px; color: #c7cef9; font-size: 0.95rem;">${suggestion.title}</h3>
+            <p style="margin: 0; color: #a4b0d6; font-size: 0.9rem;">${suggestion.detail}</p>
+          `;
+          suggestionsBox.appendChild(suggestionDiv);
+        });
+      }
+    }
+  </script>
+</body>
+</html>

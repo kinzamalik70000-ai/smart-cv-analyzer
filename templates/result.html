@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart CV Analyzer Result</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <div class="hero-card result-card">
+            <div class="hero-header">
+                <div class="hero-badge">SC</div>
+                <div>
+                    <h1>Smart CV Analyzer</h1>
+                    <p>Here is the extracted text from your uploaded resume.</p>
+                </div>
+            </div>
+
+            <div class="result-summary">
+                <p class="subtitle">File uploaded: <strong>{{ filename }}</strong></p>
+            </div>
+
+            <div class="analysis-box">
+                <h2>Extracted Resume Text</h2>
+                <div class="analysis-text">{{ analysis | safe }}</div>
+            </div>
+
+            <a class="back-button" href="/">Upload another resume</a>
+        </div>
+    </div>
+</body>
+</html>

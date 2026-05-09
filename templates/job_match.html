@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart CV Analyzer - Job Match</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+      body { min-height: 100vh; background: #090912; }
+      .page-shell { display: flex; align-items: center; justify-content: center; padding: 3rem; }
+      .hero-card { width: min(100%, 720px); padding: 2.5rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(145,99,255,0.18); border-radius: 28px; box-shadow: 0 24px 75px rgba(0,0,0,0.18); }
+      h1 { font-size: clamp(1.8rem, 2.8vw, 2.8rem); color: #f5f5ff; margin-bottom: 1rem; }
+      p { color: #ccd2ff; line-height: 1.8; margin-bottom: 1.4rem; }
+      .button-row { display: flex; flex-wrap: wrap; gap: 12px; }
+      .button-row a { display: inline-flex; align-items: center; justify-content: center; padding: 14px 20px; border-radius: 14px; background: linear-gradient(135deg, #6c8fff, #a78bfa); color: #fff; text-decoration: none; font-weight: 600; }
+      .details { margin-top: 24px; }
+      .details li { margin-bottom: 10px; color: #d2d7ff; }
+    </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="hero-card">
+      <h1>Job Match</h1>
+      <p>This page is now available for your job match feature. Use this page to compare resume text with job description and get a match score, missing skills, and suggested improvements.</p>
+      <div class="button-row">
+        <a href="/analyzer">Back to Analyzer</a>
+        <a href="/missing-skills">Missing Skills</a>
+        <a href="/">Home</a>
+      </div>
+      <div class="details">
+        <h2>Available soon</h2>
+        <ul>
+          <li>Compare resume and job description</li>
+          <li>Show match score and missing skills</li>
+          <li>Provide suggestions to improve the fit</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

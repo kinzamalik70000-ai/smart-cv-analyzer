@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Industry Score - Smart CV Analyzer</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0d1118; color: #e7edf8; font-family: 'Segoe UI', Tahoma, Geneva, sans-serif; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 40px 20px; }
+    .header { text-align: center; margin-bottom: 40px; }
+    .header h1 { font-size: 2.5rem; margin-bottom: 10px; color: #fff; }
+    .header p { color: #a4b0d6; font-size: 1.1rem; }
+    
+    .input-section { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 30px; margin-bottom: 30px; }
+    .input-label { display: block; font-weight: 600; margin-bottom: 12px; color: #c7d3ef; }
+    textarea { width: 100%; min-height: 150px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 16px; color: #e7edf8; font-family: 'Courier New', monospace; resize: vertical; }
+    textarea:focus { outline: none; border-color: #6366f1; background: rgba(99,102,241,0.05); }
+    
+    .industry-selector { display: grid; gap: 12px; margin-bottom: 20px; }
+    .selector-label { font-weight: 600; color: #c7d3ef; }
+    .industry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+    .industry-btn { padding: 16px; border-radius: 8px; border: 2px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: #e7edf8; cursor: pointer; transition: all 0.3s; text-align: center; font-weight: 600; }
+    .industry-btn:hover { border-color: rgba(99,102,241,0.5); background: rgba(99,102,241,0.1); }
+    .industry-btn.active { background: linear-gradient(135deg, #6366f1, #8b5cf6); border-color: transparent; color: white; }
+    .industry-emoji { font-size: 1.5rem; display: block; margin-bottom: 6px; }
+    
+    .button-group { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+    button { padding: 12px 24px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(99,102,241,0.3); }
+    .btn-secondary { background: rgba(255,255,255,0.1); color: #e7edf8; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+    
+    .error-msg { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fecaca; padding: 16px; border-radius: 8px; margin-top: 16px; display: none; }
+    .error-msg.show { display: block; }
+    
+    .loading { display: none; text-align: center; padding: 40px; }
+    .spinner { width: 40px; height: 40px; border: 3px solid rgba(99,102,241,0.3); border-top: 3px solid #6366f1; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    
+    .results-section { display: none; }
+    .results-section.show { display: block; }
+    
+    .best-fit-banner { background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(52,211,153,0.2)); border: 2px solid rgba(16,185,129,0.4); border-radius: 12px; padding: 24px; margin-bottom: 30px; text-align: center; }
+    .best-fit-label { color: #10b981; font-size: 0.95rem; margin-bottom: 8px; font-weight: 600; }
+    .best-fit-industry { font-size: 2rem; font-weight: bold; color: #86efac; margin-bottom: 8px; }
+    .best-fit-emoji { font-size: 3rem; display: inline-block; margin-bottom: 12px; }
+    
+    .score-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+    .score-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .score-title { font-size: 1.3rem; font-weight: bold; color: #c7d3ef; }
+    .score-badge { font-size: 1.5rem; font-weight: bold; padding: 8px 16px; border-radius: 8px; background: rgba(99,102,241,0.2); color: #a5b4fc; }
+    
+    .breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .breakdown-item { background: rgba(0,0,0,0.3); padding: 16px; border-radius: 8px; border-left: 3px solid #6366f1; }
+    .breakdown-label { color: #a4b0d6; font-size: 0.85rem; margin-bottom: 8px; }
+    .breakdown-score { font-size: 1.8rem; font-weight: bold; color: #10b981; }
+    .breakdown-max { color: #6b7280; font-size: 0.85rem; }
+    
+    .found-items { margin-top: 16px; }
+    .found-label { color: #a4b0d6; font-size: 0.9rem; margin-bottom: 8px; }
+    .tag-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag { background: rgba(16,185,129,0.2); color: #86efac; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; }
+    .tag.missing { background: rgba(239,68,68,0.2); color: #fecaca; }
+    
+    .tips-section { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+    .tips-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 16px; color: #c7d3ef; }
+    .tip-item { background: rgba(255,255,255,0.02); padding: 12px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid #fbbf24; }
+    .tip-text { color: #d1d5f0; font-size: 0.95rem; }
+    
+    .comparison-section { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 24px; }
+    .comparison-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 20px; color: #c7d3ef; }
+    .comparison-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .comparison-item { background: rgba(0,0,0,0.3); padding: 16px; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; }
+    .comparison-item:hover { border-color: rgba(99,102,241,0.5); background: rgba(99,102,241,0.1); }
+    .comparison-item.highlight { border-color: #10b981; background: rgba(16,185,129,0.1); }
+    .comparison-emoji { font-size: 2rem; display: block; margin-bottom: 8px; }
+    .comparison-name { font-weight: 600; color: #c7d3ef; margin-bottom: 6px; }
+    .comparison-score { font-size: 1.5rem; font-weight: bold; color: #10b981; }
+    
+    @media (max-width: 768px) { .breakdown-grid { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🏢 Industry-Specific CV Scoring</h1>
+      <p>Choose from 5 industries, score your CV, and compare all industry fits in one place.</p>
+    </div>
+
+    <!-- Input & Industry Selection -->
+    <div class="input-section">
+      <label class="input-label">📄 Paste Your CV</label>
+      <textarea id="cvInput" placeholder="Paste your CV here to analyze for different industries..."></textarea>
+      
+      <div class="industry-selector">
+        <div class="selector-label">🎯 Select Industry for Detailed Analysis</div>
+        <div class="industry-grid" id="industryGrid"></div>
+      </div>
+
+      <div class="button-group">
+        <button class="btn-primary" onclick="scoreCV()">🔍 Score My CV for Selected Industry</button>
+        <button class="btn-secondary" onclick="scoreAllIndustries()">📊 Compare All Industries</button>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading" id="loadingState">
+      <div class="spinner"></div>
+      <p style="margin-top: 16px; color: #a4b0d6;">Analyzing your CV for industry fit...</p>
+    </div>
+
+    <!-- Results Section -->
+    <div class="results-section" id="resultsSection">
+      <!-- Best Fit Banner -->
+      <div class="best-fit-banner" id="bestFitBanner" style="display: none;">
+        <div class="best-fit-label">✨ BEST INDUSTRY FIT ✨</div>
+        <div style="font-size: 2.5rem; margin-bottom: 8px;" id="bestFitEmoji"></div>
+        <div class="best-fit-industry" id="bestFitText"></div>
+      </div>
+
+      <!-- Selected Industry Score -->
+      <div class="score-card" id="selectedScoreCard" style="display: none;">
+        <div class="score-header">
+          <div>
+            <div style="font-size: 2rem; margin-bottom: 8px;" id="selectedEmoji"></div>
+            <div class="score-title" id="selectedIndustry"></div>
+          </div>
+          <div class="score-badge" id="selectedScore"></div>
+        </div>
+
+        <!-- Breakdown -->
+        <div class="breakdown-grid" id="breakdownGrid"></div>
+
+        <!-- Tips -->
+        <div class="tips-section" id="tipsSection" style="margin-top: 20px;"></div>
+      </div>
+
+      <!-- All Industries Comparison -->
+      <div class="comparison-section" id="comparisonSection" style="display: none;">
+        <div class="comparison-title">📊 All Industries Comparison</div>
+        <div class="comparison-grid" id="comparisonGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = '/api/industry-score';
+    let selectedIndustry = 'tech';
+    let availableIndustries = {};
+    let lastResults = null;
+
+    // Initialize industry grid
+    function initializeIndustries() {
+      const grid = document.getElementById('industryGrid');
+      const industries = ['tech', 'finance', 'medical', 'marketing', 'education'];
+      const labels = {
+        tech: 'Technology',
+        finance: 'Finance',
+        medical: 'Healthcare',
+        marketing: 'Marketing',
+        education: 'Education'
+      };
+      const emojis = {
+        tech: '💻',
+        finance: '💰',
+        medical: '🏥',
+        marketing: '📣',
+        education: '📚'
+      };
+
+      industries.forEach(ind => {
+        const btn = document.createElement('button');
+        btn.className = 'industry-btn' + (ind === 'tech' ? ' active' : '');
+        btn.innerHTML = `
+          <span class="industry-emoji">${emojis[ind]}</span>
+          ${labels[ind]}
+        `;
+        btn.onclick = event => selectIndustry(ind, event);
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectIndustry(industry, event) {
+      selectedIndustry = industry;
+      document.querySelectorAll('.industry-btn').forEach(btn => btn.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+    }
+
+    async function scoreCV() {
+      const cvText = document.getElementById('cvInput').value.trim();
+      const errorMsg = document.getElementById('errorMsg');
+
+      if (!cvText || cvText.length < 50) {
+        errorMsg.textContent = '❌ Error: Please paste a CV with at least 50 characters.';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      errorMsg.classList.remove('show');
+      document.getElementById('loadingState').style.display = 'block';
+      document.getElementById('resultsSection').classList.remove('show');
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cv_text: cvText, industry: selectedIndustry })
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || 'Scoring failed');
+        }
+
+        lastResults = await response.json();
+        displaySelectedScore(lastResults);
+        displayComparison(lastResults.all_industry_scores, lastResults.available_industries);
+      } catch (error) {
+        errorMsg.textContent = '❌ Error: ' + error.message;
+        errorMsg.classList.add('show');
+      } finally {
+        document.getElementById('loadingState').style.display = 'none';
+      }
+    }
+
+    async function scoreAllIndustries() {
+      const cvText = document.getElementById('cvInput').value.trim();
+      const errorMsg = document.getElementById('errorMsg');
+
+      if (!cvText || cvText.length < 50) {
+        errorMsg.textContent = '❌ Error: Please paste a CV with at least 50 characters.';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      errorMsg.classList.remove('show');
+      document.getElementById('loadingState').style.display = 'block';
+      document.getElementById('resultsSection').classList.remove('show');
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cv_text: cvText, industry: 'tech' })
+        });
+
+        if (!response.ok) throw new Error('Scoring failed');
+
+        lastResults = await response.json();
+        displayComparison(lastResults.all_industry_scores, lastResults.available_industries);
+        displayBestFit(lastResults.best_fit_industry, lastResults.best_fit_label, lastResults.best_fit_icon);
+      } catch (error) {
+        errorMsg.textContent = '❌ Error: ' + error.message;
+        errorMsg.classList.add('show');
+      } finally {
+        document.getElementById('loadingState').style.display = 'none';
+      }
+    }
+
+    function displaySelectedScore(results) {
+      const card = document.getElementById('selectedScoreCard');
+      const emoji = document.getElementById('selectedEmoji');
+      const title = document.getElementById('selectedIndustry');
+      const score = document.getElementById('selectedScore');
+      const breakdownGrid = document.getElementById('breakdownGrid');
+      const tipsSection = document.getElementById('tipsSection');
+
+      emoji.textContent = results.industry_icon;
+      title.textContent = results.industry_label;
+      score.textContent = results.grade;
+
+      // Breakdown
+      breakdownGrid.innerHTML = '';
+      const breakdown = results.breakdown;
+      for (const [key, value] of Object.entries(breakdown)) {
+        const item = document.createElement('div');
+        item.className = 'breakdown-item';
+        item.innerHTML = `
+          <div class="breakdown-label">${key}</div>
+          <div class="breakdown-score">${value.score}</div>
+          <div class="breakdown-max">/ ${value.max}</div>
+          ${value.found ? `<div class="found-items">
+            <div class="found-label">Found:</div>
+            <div class="tag-group">${value.found.slice(0, 3).map(f => `<span class="tag">${f}</span>`).join('')}</div>
+          </div>` : ''}
+        `;
+        breakdownGrid.appendChild(item);
+      }
+
+      // Tips
+      tipsSection.innerHTML = `
+        <div class="tips-title">💡 Industry Tips</div>
+        ${results.industry_tips.map(tip => `
+          <div class="tip-item">
+            <div class="tip-text">✓ ${tip}</div>
+          </div>
+        `).join('')}
+      `;
+
+      card.style.display = 'block';
+      document.getElementById('resultsSection').classList.add('show');
+    }
+
+    function displayComparison(allScores, availableIndustries) {
+      const grid = document.getElementById('comparisonGrid');
+      const section = document.getElementById('comparisonSection');
+      grid.innerHTML = '';
+
+      for (const [industry, score] of Object.entries(allScores)) {
+        const item = document.createElement('div');
+        item.className = 'comparison-item' + (industry === selectedIndustry ? ' highlight' : '');
+        const indData = availableIndustries[industry];
+        item.innerHTML = `
+          <div class="comparison-emoji">${indData.icon}</div>
+          <div class="comparison-name">${indData.label}</div>
+          <div class="comparison-score">${score}%</div>
+        `;
+        item.onclick = () => {
+          selectedIndustry = industry;
+          scoreCV();
+        };
+        grid.appendChild(item);
+      }
+
+      section.style.display = 'block';
+      document.getElementById('resultsSection').classList.add('show');
+    }
+
+    function displayBestFit(industry, label, icon) {
+      const banner = document.getElementById('bestFitBanner');
+      document.getElementById('bestFitEmoji').textContent = icon;
+      document.getElementById('bestFitText').textContent = label;
+      banner.style.display = 'block';
+    }
+
+    // Initialize on load
+    initializeIndustries();
+  </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart CV Analyzer</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <div class="auth-card">
+            <div class="logo-wrap">
+                <div class="logo-icon">🔐</div>
+                <div class="logo-title">Smart CV Analyzer</div>
+                <div class="logo-sub">Secure Login</div>
+            </div>
+
+            <div class="page-title">Welcome Back</div>
+            <div class="page-sub">Please sign in to review your resume uploads.</div>
+
+            <form class="login-form" action="/login" method="POST">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+
+                <button type="submit">Sign In</button>
+            </form>
+
+            <div class="credentials-note">
+                <p>Use these test credentials to sign in:</p>
+                <p><strong>Username:</strong> admin<br><strong>Password:</strong> password</p>
+                <p style="margin-top: 0.8rem;"><a href="/forgot-password" class="auth-link">Forgot your password?</a></p>
+            </div>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="msg-error">
+                        {{ messages[0] }}
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+</body>
+</html>

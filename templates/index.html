@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart CV Analyzer</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <div class="hero-card">
+            <div class="hero-header">
+                <div class="hero-badge">SC</div>
+                <div>
+                    <h1>Smart CV Analyzer</h1>
+                    <p>Upload your resume file to extract clean text and review it instantly.</p>
+                </div>
+            </div>
+
+            <div class="home-copy">
+                <p>Just choose a PDF or DOCX resume file. The app will convert it to plain text and show the extracted content on the next page.</p>
+                <ul>
+                    <li>Step 1: Select a PDF or DOCX resume.</li>
+                    <li>Step 2: Submit to extract text.</li>
+                    <li>Step 3: Review the extracted resume text.</li>
+                </ul>
+            </div>
+
+            <form class="resume-form" action="/upload" method="POST" enctype="multipart/form-data">
+                <label class="file-input-label" for="resume">Upload Resume (PDF / DOCX)</label>
+                <input id="resume" type="file" name="resume" accept=".pdf,.docx" required>
+                <button type="submit">Analyze Resume</button>
+            </form>
+            <div class="home-links">
+                <a class="secondary-btn" href="/analyzer">Open Analyzer</a>
+                <a class="secondary-btn" href="/missing-skills">Missing Skills Roadmap</a>
+                <a class="secondary-btn" href="/results-dashboard">View Dashboard</a>
+            </div>
+            <p class="note">Tip: Upload your latest resume file to see the plain text extraction output.</p>
+        </div>
+    </div>
+</body>
+</html>

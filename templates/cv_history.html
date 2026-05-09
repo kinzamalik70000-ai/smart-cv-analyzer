@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV History - Smart CV Analyzer</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0d1118; color: #e7edf8; font-family: 'Segoe UI', Tahoma, Geneva, sans-serif; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 40px 20px; }
+    .header { text-align: center; margin-bottom: 40px; }
+    .header h1 { font-size: 2.5rem; margin-bottom: 10px; color: #fff; }
+    .header p { color: #a4b0d6; font-size: 1.1rem; }
+    
+    .input-section { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 30px; margin-bottom: 30px; }
+    .input-group { display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-bottom: 12px; }
+    .input-label { display: block; font-weight: 600; margin-bottom: 12px; color: #c7d3ef; grid-column: 1 / -1; }
+    textarea { width: 100%; min-height: 150px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 16px; color: #e7edf8; font-family: 'Courier New', monospace; resize: vertical; }
+    textarea:focus { outline: none; border-color: #6366f1; background: rgba(99,102,241,0.05); }
+    input[type="text"] { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 12px; color: #e7edf8; }
+    input[type="text"]:focus { outline: none; border-color: #6366f1; }
+    
+    button { padding: 12px 24px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(99,102,241,0.3); }
+    .btn-secondary { background: rgba(255,255,255,0.1); color: #e7edf8; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+    .btn-danger { background: rgba(239,68,68,0.2); color: #fecaca; border: 1px solid rgba(239,68,68,0.3); }
+    .btn-danger:hover { background: rgba(239,68,68,0.3); }
+    
+    .error-msg { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fecaca; padding: 16px; border-radius: 8px; margin-top: 16px; display: none; }
+    .error-msg.show { display: block; }
+    .success-msg { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #86efac; padding: 16px; border-radius: 8px; margin-top: 16px; display: none; }
+    .success-msg.show { display: block; }
+    
+    .progress-section { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 24px; margin-bottom: 30px; }
+    .progress-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 20px; color: #c7d3ef; }
+    .progress-chart { display: grid; gap: 16px; }
+    .progress-item { display: grid; grid-template-columns: 100px 1fr 80px; gap: 16px; align-items: center; }
+    .version-label { color: #a4b0d6; font-size: 0.9rem; white-space: nowrap; }
+    .progress-bar-wrapper { background: rgba(255,255,255,0.05); border-radius: 8px; overflow: hidden; height: 30px; position: relative; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, #6366f1, #8b5cf6); border-radius: 8px; transition: width 0.3s; display: flex; align-items: center; justify-content: center; }
+    .progress-text { color: white; font-size: 0.85rem; font-weight: 600; position: absolute; width: 100%; text-align: center; }
+    .score-display { text-align: right; color: #10b981; font-weight: bold; font-size: 1.1rem; }
+    
+    .history-section { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 24px; }
+    .history-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 20px; color: #c7d3ef; }
+    .empty-state { text-align: center; padding: 40px; color: #a4b0d6; }
+    .empty-state p { margin-bottom: 12px; }
+    
+    .history-list { display: grid; gap: 12px; }
+    .history-item { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 16px; display: grid; grid-template-columns: 1fr auto auto auto; gap: 16px; align-items: center; }
+    .history-info h4 { color: #c7d3ef; margin-bottom: 6px; }
+    .history-meta { display: flex; gap: 16px; color: #a4b0d6; font-size: 0.85rem; }
+    .history-meta span { display: flex; align-items: center; gap: 4px; }
+    .snippet { color: #9ca3af; max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; margin-top: 6px; }
+    .history-actions { display: flex; gap: 8px; }
+    .btn-small { padding: 8px 12px; font-size: 0.85rem; }
+    
+    .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center; }
+    .modal.show { display: flex; }
+    .modal-content { background: #0d1118; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 30px; max-width: 800px; max-height: 80vh; overflow-y: auto; }
+    .modal-header { font-size: 1.3rem; font-weight: bold; margin-bottom: 20px; color: #c7d3ef; }
+    .modal-body { background: rgba(255,255,255,0.02); padding: 16px; border-radius: 8px; min-height: 200px; max-height: 400px; overflow-y: auto; white-space: pre-wrap; word-wrap: break-word; color: #d1d5f0; margin-bottom: 20px; }
+    .modal-footer { display: flex; gap: 12px; justify-content: flex-end; }
+    .close-modal { cursor: pointer; color: #a4b0d6; font-size: 1.5rem; float: right; }
+    
+    @media (max-width: 768px) { 
+      .history-item { grid-template-columns: 1fr; }
+      .history-actions { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📚 CV History & Progress Tracker</h1>
+      <p>Save different CV versions, track ATS score progress, and load previous versions easily.</p>
+    </div>
+
+    <!-- Save Section -->
+    <div class="input-section">
+      <label class="input-label">📄 Save Your CV Text with a Custom Version Name</label>
+      <textarea id="cvInput" placeholder="Paste your CV here to save it..."></textarea>
+      <div class="input-group" style="grid-template-columns: 1fr auto;">
+        <input type="text" id="cvLabel" placeholder="E.g. v2 — After adding Docker skills" />
+        <button class="btn-primary" onclick="saveCvVersion()">💾 Save Version</button>
+      </div>
+      <div class="error-msg" id="errorMsg"></div>
+      <div class="success-msg" id="successMsg"></div>
+    </div>
+
+    <!-- Progress Chart -->
+    <div class="progress-section" id="progressSection" style="display: none;">
+      <div class="progress-title">📊 ATS Score Progress Chart</div>
+      <div class="progress-chart" id="progressChart"></div>
+    </div>
+
+    <!-- History List -->
+    <div class="history-section">
+      <div class="history-title">📋 Saved Versions</div>
+      <div id="historyContainer">
+        <div class="empty-state">
+          <p>📭 No CV versions saved yet.</p>
+          <p style="font-size: 0.9rem;">Paste your CV above and click Save Version.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for viewing full CV -->
+  <div class="modal" id="cvModal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeModal()">&times;</span>
+      <div class="modal-header" id="modalTitle"></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api/history';
+    let allHistory = [];
+
+    // Load history on page load
+    loadHistory();
+
+    async function saveCvVersion() {
+      const cvText = document.getElementById('cvInput').value.trim();
+      const label = document.getElementById('cvLabel').value.trim() || 'Untitled CV';
+      const errorMsg = document.getElementById('errorMsg');
+      const successMsg = document.getElementById('successMsg');
+
+      if (!cvText || cvText.length < 50) {
+        errorMsg.textContent = '❌ Please paste a CV with at least 50 characters.';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      errorMsg.classList.remove('show');
+      successMsg.classList.remove('show');
+
+      try {
+        const response = await fetch(`${API_BASE}/save`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cv_text: cvText, label })
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || 'Save failed');
+        }
+
+        const data = await response.json();
+        successMsg.textContent = '✅ CV successfully saved! Version: ' + data.entry.label;
+        successMsg.classList.add('show');
+        
+        document.getElementById('cvInput').value = '';
+        document.getElementById('cvLabel').value = '';
+        
+        // Reload history
+        setTimeout(() => loadHistory(), 500);
+      } catch (error) {
+        errorMsg.textContent = '❌ Error: ' + error.message;
+        errorMsg.classList.add('show');
+      }
+    }
+
+    async function loadHistory() {
+      try {
+        const response = await fetch(`${API_BASE}/list`);
+        if (!response.ok) throw new Error('Failed to load history');
+        
+        const data = await response.json();
+        allHistory = data.history;
+        
+        if (allHistory.length === 0) {
+          document.getElementById('historyContainer').innerHTML = `
+            <div class="empty-state">
+              <p>📭 No CV versions saved yet.</p>
+              <p style="font-size: 0.9rem;">Paste your CV above and click Save Version.</p>
+            </div>
+          `;
+          document.getElementById('progressSection').style.display = 'none';
+          return;
+        }
+
+        displayHistory();
+        displayProgressChart();
+        document.getElementById('progressSection').style.display = 'block';
+      } catch (error) {
+        console.error('Error loading history:', error);
+      }
+    }
+
+    function displayHistory() {
+      const container = document.getElementById('historyContainer');
+      container.innerHTML = '';
+
+      allHistory.forEach((item, index) => {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'history-item';
+        itemEl.innerHTML = `
+          <div>
+            <h4>${item.label}</h4>
+            <div class="history-meta">
+              <span>📅 ${item.date}</span>
+              <span>📝 ${item.word_count} words</span>
+              <span>🔧 ${item.skill_count} skills</span>
+              <span>⭐ ATS: ${item.ats_score}%</span>
+            </div>
+            <div class="snippet">${item.cv_snippet}</div>
+          </div>
+          <div class="history-actions">
+            <button class="btn-secondary btn-small" onclick="viewCv('${item.id}')">👁️ View</button>
+            <button class="btn-secondary btn-small" onclick="loadCv('${item.id}')">📥 Load</button>
+            <button class="btn-danger btn-small" onclick="deleteCv('${item.id}')">🗑️ Delete</button>
+          </div>
+        `;
+        container.appendChild(itemEl);
+      });
+    }
+
+    function displayProgressChart() {
+      const chart = document.getElementById('progressChart');
+      chart.innerHTML = '';
+
+      // Sort by timestamp (oldest to newest)
+      const sorted = [...allHistory].reverse();
+
+      sorted.forEach((item, index) => {
+        const itemEl = document.createElement('div');
+        itemEl.className = 'progress-item';
+        
+        const percentage = item.ats_score;
+        itemEl.innerHTML = `
+          <div class="version-label">v${sorted.length - index}</div>
+          <div class="progress-bar-wrapper">
+            <div class="progress-bar" style="width: ${percentage}%">
+              <span class="progress-text">${percentage}%</span>
+            </div>
+          </div>
+          <div class="score-display">${item.ats_score}%</div>
+        `;
+        chart.appendChild(itemEl);
+      });
+    }
+
+    async function viewCv(entryId) {
+      try {
+        const response = await fetch(`${API_BASE}/${entryId}`);
+        if (!response.ok) throw new Error('Failed to load CV');
+        
+        const entry = await response.json();
+        document.getElementById('modalTitle').textContent = entry.label + ' — ' + entry.date;
+        document.getElementById('modalBody').textContent = entry.cv_text;
+        document.getElementById('cvModal').classList.add('show');
+      } catch (error) {
+        alert('❌ Error: ' + error.message);
+      }
+    }
+
+    async function loadCv(entryId) {
+      try {
+        const response = await fetch(`${API_BASE}/${entryId}`);
+        if (!response.ok) throw new Error('Failed to load CV');
+        
+        const entry = await response.json();
+        document.getElementById('cvInput').value = entry.cv_text;
+        document.getElementById('cvLabel').value = entry.label + ' (restored)';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (error) {
+        alert('❌ Error: ' + error.message);
+      }
+    }
+
+    async function deleteCv(entryId) {
+      if (!confirm('❌ Confirm delete? This cannot be undone.')) return;
+
+      try {
+        const response = await fetch(`${API_BASE}/${entryId}`, { method: 'DELETE' });
+        if (!response.ok) throw new Error('Failed to delete');
+        
+        document.getElementById('successMsg').textContent = '✅ Version deleted';
+        document.getElementById('successMsg').classList.add('show');
+        setTimeout(() => loadHistory(), 500);
+      } catch (error) {
+        alert('❌ Error: ' + error.message);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('cvModal').classList.remove('show');
+    }
+  </script>
+</body>
+</html>

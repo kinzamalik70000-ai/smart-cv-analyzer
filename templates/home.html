@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart CV Analyzer — AI-Powered Resume Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#08080f;
+  --surface:#0f0f1e;
+  --card:#13132280;
+  --card-solid:#131322;
+  --accent:#6C63FF;
+  --accent2:#00D9C0;
+  --accent3:#FF6B9D;
+  --text:#F0EFF8;
+  --muted:#7b7a96;
+  --muted2:#a09fc0;
+  --border:#1e1e38;
+  --border2:#2a2a45;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;}
+
+/* ── BACKGROUND ── */
+.bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(108,99,255,0.035) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(108,99,255,0.035) 1px,transparent 1px);
+  background-size:48px 48px;}
+.blob{position:fixed;border-radius:50%;pointer-events:none;z-index:0;}
+.blob1{top:-160px;right:-160px;width:640px;height:640px;
+  background:radial-gradient(circle,rgba(108,99,255,0.16) 0%,transparent 68%);}
+.blob2{bottom:-200px;left:-160px;width:700px;height:700px;
+  background:radial-gradient(circle,rgba(0,217,192,0.10) 0%,transparent 68%);}
+.blob3{top:50%;left:50%;transform:translate(-50%,-50%);width:900px;height:400px;
+  background:radial-gradient(ellipse,rgba(108,99,255,0.05) 0%,transparent 70%);}
+
+/* ── WRAPPER ── */
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 28px;}
+
+/* ── NAVBAR ── */
+nav{position:sticky;top:0;z-index:100;
+  background:rgba(8,8,15,0.82);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:68px;}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--text);}
+.logo-box{width:38px;height:38px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.logo-name{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;letter-spacing:-0.4px;line-height:1.1;}
+.logo-name span{display:block;font-size:10px;font-weight:400;color:var(--muted);letter-spacing:0.5px;font-family:'DM Sans',sans-serif;}
+.nav-links{display:flex;align-items:center;gap:6px;list-style:none;}
+.nav-links a{color:var(--muted2);text-decoration:none;font-size:14px;font-weight:400;
+  padding:7px 14px;border-radius:8px;transition:color .2s,background .2s;}
+.nav-links a:hover{color:var(--text);background:rgba(255,255,255,0.04);}
+.nav-actions{display:flex;align-items:center;gap:10px;}
+.btn-login{background:transparent;color:var(--muted2);border:1px solid var(--border2);
+  padding:9px 22px;border-radius:50px;font-size:14px;font-weight:500;cursor:pointer;
+  font-family:'DM Sans',sans-serif;text-decoration:none;display:inline-flex;align-items:center;
+  transition:color .2s,border-color .2s;}
+.btn-login:hover{color:var(--text);border-color:var(--accent);}
+.btn-signup{background:linear-gradient(135deg,var(--accent),#8460ff);color:#fff;border:none;
+  padding:9px 22px;border-radius:50px;font-size:14px;font-weight:500;cursor:pointer;
+  font-family:'DM Sans',sans-serif;text-decoration:none;display:inline-flex;align-items:center;
+  box-shadow:0 4px 18px rgba(108,99,255,0.32);transition:opacity .2s,transform .2s;}
+.btn-signup:hover{opacity:.88;transform:translateY(-1px);}
+
+/* ── HERO ── */
+.hero{padding:108px 0 80px;text-align:center;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;
+  background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.28);
+  border-radius:50px;padding:7px 18px;font-size:12px;color:#a49fff;
+  font-weight:500;margin-bottom:36px;letter-spacing:0.4px;}
+.badge-pulse{width:7px;height:7px;border-radius:50%;background:var(--accent2);
+  animation:pulse 2.2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.4);}}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(42px,6.5vw,76px);font-weight:800;
+  line-height:1.03;letter-spacing:-2.5px;margin-bottom:26px;}
+.g1{background:linear-gradient(90deg,var(--accent) 0%,var(--accent2) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.g2{background:linear-gradient(90deg,var(--accent2) 0%,var(--accent3) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{color:var(--muted2);font-size:18px;max-width:520px;margin:0 auto 52px;
+  line-height:1.72;font-weight:300;}
+.hero-btns{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;}
+.btn-hero-primary{background:linear-gradient(135deg,var(--accent),#8460ff);color:#fff;
+  border:none;padding:17px 40px;border-radius:50px;font-size:16px;font-weight:500;
+  cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;
+  box-shadow:0 6px 28px rgba(108,99,255,0.38);transition:transform .25s,box-shadow .25s;}
+.btn-hero-primary:hover{transform:translateY(-3px);box-shadow:0 10px 36px rgba(108,99,255,0.52);}
+.btn-hero-secondary{background:transparent;color:var(--text);border:1px solid var(--border2);
+  padding:17px 40px;border-radius:50px;font-size:16px;font-weight:500;cursor:pointer;
+  font-family:'DM Sans',sans-serif;text-decoration:none;
+  transition:border-color .2s,background .2s;}
+.btn-hero-secondary:hover{border-color:rgba(108,99,255,0.5);background:rgba(108,99,255,0.05);}
+.hero-note{margin-top:22px;font-size:13px;color:var(--muted);}
+.hero-note span{color:var(--accent2);}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);
+  border:1px solid var(--border2);border-radius:22px;overflow:hidden;margin:72px 0;
+  background:var(--surface);}
+.stat{padding:36px 24px;text-align:center;position:relative;}
+.stat:not(:last-child)::after{content:'';position:absolute;right:0;top:20%;height:60%;
+  width:1px;background:var(--border2);}
+.stat-n{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;line-height:1.05;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:8px;}
+.stat-l{color:var(--muted);font-size:13px;letter-spacing:0.3px;}
+
+/* ── HOW IT WORKS ── */
+.section{padding:80px 0;}
+.sec-tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:var(--accent2);margin-bottom:18px;}
+.sec-head{font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,46px);font-weight:800;
+  letter-spacing:-1.2px;line-height:1.12;margin-bottom:18px;}
+.sec-sub{color:var(--muted2);font-size:16px;line-height:1.72;max-width:500px;}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  background:var(--border);border-radius:22px;overflow:hidden;margin-top:56px;}
+.step{background:var(--surface);padding:36px 28px;position:relative;}
+.step-num{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;
+  color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:20px;}
+.step-icon{font-size:32px;margin-bottom:16px;display:block;}
+.step h4{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:10px;}
+.step p{color:var(--muted);font-size:13px;line-height:1.65;}
+.step-arrow{position:absolute;right:-1px;top:50%;transform:translateY(-50%);
+  width:20px;height:20px;background:var(--bg);border:1px solid var(--border2);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:var(--accent);z-index:2;}
+
+/* ── FEATURES ── */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px;}
+.feat{background:var(--card-solid);border:1px solid var(--border);border-radius:20px;
+  padding:32px 28px;position:relative;overflow:hidden;
+  transition:transform .28s,border-color .28s;}
+.feat:hover{transform:translateY(-5px);border-color:rgba(108,99,255,0.38);}
+.feat::after{content:'';position:absolute;inset:0;opacity:0;
+  background:radial-gradient(circle at 30% 20%,rgba(108,99,255,0.07),transparent 60%);
+  transition:opacity .3s;}
+.feat:hover::after{opacity:1;}
+.feat-top{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;
+  justify-content:center;font-size:22px;margin-bottom:22px;position:relative;z-index:1;}
+.ic-p{background:rgba(108,99,255,0.14);} .ic-t{background:rgba(0,217,192,0.12);}
+.ic-k{background:rgba(255,107,157,0.12);} .ic-a{background:rgba(255,185,50,0.12);}
+.ic-b{background:rgba(80,160,255,0.12);} .ic-g{background:rgba(60,210,120,0.12);}
+.feat h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:10px;
+  position:relative;z-index:1;}
+.feat p{color:var(--muted);font-size:13.5px;line-height:1.65;position:relative;z-index:1;}
+.feat-line{position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  opacity:0;transition:opacity .3s;}
+.feat:hover .feat-line{opacity:1;}
+
+/* ── UPLOAD ── */
+.upload-wrap{background:linear-gradient(135deg,rgba(108,99,255,0.08),rgba(0,217,192,0.05));
+  border:1px solid rgba(108,99,255,0.2);border-radius:28px;
+  padding:80px 40px;text-align:center;margin-top:56px;}
+.upload-icon-big{width:80px;height:80px;border-radius:20px;
+  background:linear-gradient(135deg,rgba(108,99,255,0.22),rgba(0,217,192,0.18));
+  display:flex;align-items:center;justify-content:center;font-size:36px;
+  margin:0 auto 24px;}
+.upload-wrap h3{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;
+  letter-spacing:-0.5px;margin-bottom:12px;}
+.upload-wrap p{color:var(--muted2);font-size:15px;margin-bottom:28px;}
+.format-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:36px;}
+.ftag{background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.25);
+  border-radius:7px;padding:5px 14px;font-size:12px;color:#a49fff;font-weight:500;}
+
+/* ── SCORE PREVIEW ── */
+.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-top:56px;}
+.preview-text p{color:var(--muted2);font-size:15px;line-height:1.75;margin-bottom:32px;}
+.checklist{list-style:none;display:flex;flex-direction:column;gap:13px;}
+.checklist li{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted2);}
+.chk{width:24px;height:24px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;}
+.score-card{background:var(--card-solid);border:1px solid var(--border2);border-radius:24px;padding:36px;}
+.ring-wrap{width:150px;height:150px;position:relative;margin:0 auto 30px;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-score{font-family:'Syne',sans-serif;font-size:40px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.ring-label{font-size:11px;color:var(--muted);margin-top:2px;}
+.bars{display:flex;flex-direction:column;gap:15px;}
+.bar-r{display:flex;align-items:center;gap:12px;}
+.bar-n{font-size:13px;color:var(--muted);width:96px;flex-shrink:0;}
+.bar-t{flex:1;height:6px;background:var(--border2);border-radius:3px;overflow:hidden;}
+.bar-f{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.bar-v{font-size:13px;font-weight:500;color:var(--text);width:26px;text-align:right;flex-shrink:0;}
+
+/* ── CTA ── */
+.cta{background:linear-gradient(135deg,rgba(108,99,255,0.13),rgba(0,217,192,0.07));
+  border:1px solid rgba(108,99,255,0.22);border-radius:28px;
+  padding:80px 40px;text-align:center;margin:80px 0;}
+.cta h2{font-family:'Syne',sans-serif;font-size:clamp(30px,4vw,52px);font-weight:800;
+  letter-spacing:-1.5px;margin-bottom:20px;}
+.cta p{color:var(--muted2);font-size:17px;max-width:460px;margin:0 auto 44px;line-height:1.72;}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--border);padding:32px 0;}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;}
+.footer-inner p{font-size:13px;color:var(--muted);}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+.hero{animation:fadeUp .7s ease both .05s;}
+.stats{animation:fadeUp .7s ease both .15s;}
+.section{animation:fadeUp .7s ease both .1s;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .steps{grid-template-columns:repeat(2,1fr);}
+  .features-grid{grid-template-columns:repeat(2,1fr);}
+  .preview-grid{grid-template-columns:1fr;}
+  .stats{grid-template-columns:1fr;}
+  .stat:not(:last-child)::after{top:auto;bottom:0;left:20%;right:20%;width:auto;height:1px;}
+}
+@media(max-width:600px){
+  .nav-links{display:none;}
+  .features-grid{grid-template-columns:1fr;}
+  .steps{grid-template-columns:1fr;}
+  .hero h1{letter-spacing:-1.5px;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav>
+  <div class="wrap">
+    <div class="nav-inner">
+      <a href="/" class="logo">
+        <div class="logo-box">🧠</div>
+        <div class="logo-name">
+          Smart CV Analyzer
+          <span>AI-Powered Resume Intelligence</span>
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#analyze">Analyze CV</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="/login" class="btn-login">Login</a>
+        <a href="/login" class="btn-signup">Sign Up Free</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ HERO ── -->
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-badge">
+      <span class="badge-pulse"></span>
+      AI-Powered Resume Intelligence
+    </div>
+    <h1>Your CV, <span class="g1">Analyzed</span><br>by <span class="g2">Smart AI</span></h1>
+    <p>Upload your resume and get instant, detailed feedback powered by advanced AI. Land more interviews with data-driven insights.</p>
+    <div class="hero-btns">
+      <a href="/login" class="btn-hero-primary">Analyze My CV Free →</a>
+      <a href="#how-it-works" class="btn-hero-secondary">See How It Works</a>
+    </div>
+    <p class="hero-note">✓ Free to use &nbsp;·&nbsp; ✓ No credit card &nbsp;·&nbsp; <span>✓ Results in 10 seconds</span></p>
+  </div>
+</section>
+
+<!-- ═══ STATS ═══ -->
+<div class="wrap">
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-n">98%</div>
+      <div class="stat-l">ATS Pass Rate</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n">2.4M+</div>
+      <div class="stat-l">CVs Analyzed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n">3×</div>
+      <div class="stat-l">More Interviews</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section class="section" id="how-it-works">
+  <div class="wrap">
+    <div class="sec-tag">How It Works</div>
+    <h2 class="sec-head">From upload to insights<br>in <span class="g1">4 simple steps</span></h2>
+    <p class="sec-sub">No complicated setup. Just drop your CV and our AI does the heavy lifting for you.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">Step 01</div>
+        <span class="step-icon">📤</span>
+        <h4>Upload Your CV</h4>
+        <p>Drag and drop your resume in PDF, DOCX, or DOC format. Secure and private.</p>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 02</div>
+        <span class="step-icon">🤖</span>
+        <h4>AI Scans It</h4>
+        <p>Our Claude-powered AI reads every word, section, and keyword in your resume.</p>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 03</div>
+        <span class="step-icon">📊</span>
+        <h4>Score Generated</h4>
+        <p>You receive an overall score plus breakdown across ATS, keywords, formatting and impact.</p>
+        <div class="step-arrow">›</div>
+      </div>
+      <div class="step">
+        <div class="step-num">Step 04</div>
+        <span class="step-icon">🚀</span>
+        <h4>Improve & Apply</h4>
+        <p>Follow personalized suggestions to boost your score and land more interviews.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURES ═══ -->
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="sec-tag">Features</div>
+    <h2 class="sec-head">Everything you need to<br><span class="g1">stand out</span></h2>
+    <p class="sec-sub">Our AI evaluates 50+ criteria and gives you a clear roadmap to get hired faster.</p>
+
+    <div class="features-grid">
+      <div class="feat">
+        <div class="feat-line"></div>
+        <div class="feat-top ic-p">🎯</div>
+        <h3>ATS Score Analysis</h3>
+        <p>Instantly check how well your CV passes Applicant Tracking Systems used by top companies worldwide.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-line"></div>
+        <div class="feat-top ic-t">💡</div>
+        <h3>Smart AI Suggestions</h3>
+        <p>Get AI-powered rewrites and targeted improvements for every single section of your resume.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-line"></div>
+        <div class="feat-top ic-k">🔍</div>
+        <h3>Keyword Matching</h3>
+        <p>Match your CV keywords to any job description and see exactly what's missing to beat competitors.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-line"></div>
+        <div class="feat-top ic-a">⚡</div>
+        <h3>Instant Feedback</h3>
+        <p>Detailed analysis delivered in under 10 seconds — no waiting, no forms, just real actionable results.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-line"></div>
+        <div class="feat-top ic-b">📈</div>
+        <h3>Skill Gap Report</h3>
+        <p>Discover which skills are in demand for your target role and a plan to fill those gaps quickly.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-line"></div>
+        <div class="feat-top ic-g">✅</div>
+        <h3>Format Checker</h3>
+        <p>Ensure your layout, fonts, and structure meet professional hiring standards used globally.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ UPLOAD CTA ═══ -->
+<section class="section" id="analyze">
+  <div class="wrap">
+    <div class="upload-wrap">
+      <div class="upload-icon-big">📄</div>
+      <h3>Ready to analyze your CV?</h3>
+      <p>Sign in or create a free account to upload your resume and get your instant AI score.</p>
+      <div class="format-tags">
+        <span class="ftag">PDF</span>
+        <span class="ftag">DOCX</span>
+        <span class="ftag">DOC</span>
+        <span class="ftag">TXT</span>
+      </div>
+      <a href="/login" class="btn-hero-primary">Get Started — It's Free →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SCORE PREVIEW ═══ -->
+<section class="section">
+  <div class="wrap">
+    <div class="preview-grid">
+      <div class="preview-text">
+        <div class="sec-tag">Live Score Preview</div>
+        <h2 class="sec-head">Get your CV score<br>in <span class="g1">seconds</span></h2>
+        <p>Our AI evaluates 50+ criteria including formatting, language, keywords, impact statements, and ATS compatibility — then gives you a clear, actionable score.</p>
+        <ul class="checklist">
+          <li><div class="chk">✓</div> Detailed breakdown by section</li>
+          <li><div class="chk">✓</div> Compared against 2M+ real CVs</li>
+          <li><div class="chk">✓</div> Job-specific keyword suggestions</li>
+          <li><div class="chk">✓</div> Improvement roadmap included</li>
+        </ul>
+      </div>
+      <div class="score-card">
+        <div class="ring-wrap">
+          <svg width="150" height="150" viewBox="0 0 150 150">
+            <circle cx="75" cy="75" r="62" fill="none" stroke="#1e1e38" stroke-width="11"/>
+            <circle cx="75" cy="75" r="62" fill="none" stroke="url(#rg)" stroke-width="11"
+              stroke-dasharray="389" stroke-dashoffset="86" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#6C63FF"/>
+                <stop offset="100%" stop-color="#00D9C0"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-score">78</div>
+            <div class="ring-label">/ 100</div>
+          </div>
+        </div>
+        <div class="bars">
+          <div class="bar-r">
+            <span class="bar-n">ATS Score</span>
+            <div class="bar-t"><div class="bar-f" style="width:85%"></div></div>
+            <span class="bar-v">85</span>
+          </div>
+          <div class="bar-r">
+            <span class="bar-n">Keywords</span>
+            <div class="bar-t"><div class="bar-f" style="width:72%"></div></div>
+            <span class="bar-v">72</span>
+          </div>
+          <div class="bar-r">
+            <span class="bar-n">Formatting</span>
+            <div class="bar-t"><div class="bar-f" style="width:91%"></div></div>
+            <span class="bar-v">91</span>
+          </div>
+          <div class="bar-r">
+            <span class="bar-n">Impact</span>
+            <div class="bar-t"><div class="bar-f" style="width:64%"></div></div>
+            <span class="bar-v">64</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═══ -->
+<div class="wrap">
+  <div class="cta">
+    <h2>Ready to land your<br><span class="g1">dream job?</span></h2>
+    <p>Join over 2 million job seekers who improved their CV and got more interviews with Smart CV Analyzer.</p>
+    <div class="hero-btns">
+      <a href="/login" class="btn-hero-primary">Create Free Account →</a>
+      <a href="/login" class="btn-hero-secondary">Sign In</a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="wrap">
+    <div class="footer-inner">
+      <p>© 2025 Smart CV Analyzer. All rights reserved.</p>
+      <p>Powered by Claude AI · Built for job seekers</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

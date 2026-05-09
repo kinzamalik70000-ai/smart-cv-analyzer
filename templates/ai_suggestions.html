@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Suggestions - Smart CV Analyzer</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0d1118; color: #e7edf8; font-family: 'Segoe UI', Tahoma, Geneva, sans-serif; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 40px 20px; }
+    .header { text-align: center; margin-bottom: 40px; }
+    .header h1 { font-size: 2.5rem; margin-bottom: 10px; color: #fff; }
+    .header p { color: #a4b0d6; font-size: 1.1rem; }
+    
+    .input-section { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 30px; margin-bottom: 30px; }
+    .input-label { display: block; font-weight: 600; margin-bottom: 12px; color: #c7d3ef; }
+    textarea { width: 100%; min-height: 200px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 16px; color: #e7edf8; font-family: 'Courier New', monospace; resize: vertical; }
+    textarea:focus { outline: none; border-color: #6366f1; background: rgba(99,102,241,0.05); }
+    
+    .button-group { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+    button { padding: 12px 24px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(99,102,241,0.3); }
+    .btn-secondary { background: rgba(255,255,255,0.1); color: #e7edf8; border: 1px solid rgba(255,255,255,0.2); }
+    .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+    
+    .loading { display: none; text-align: center; padding: 40px; }
+    .spinner { width: 40px; height: 40px; border: 3px solid rgba(99,102,241,0.3); border-top: 3px solid #6366f1; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    
+    .error-msg { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fecaca; padding: 16px; border-radius: 8px; margin-top: 16px; display: none; }
+    .error-msg.show { display: block; }
+    
+    .results-section { display: none; }
+    .results-section.show { display: block; }
+    
+    .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 30px; }
+    .cv-box { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 24px; }
+    .cv-box h3 { margin-bottom: 16px; font-size: 1.2rem; color: #c7d3ef; }
+    .cv-content { background: rgba(0,0,0,0.3); padding: 16px; border-radius: 8px; min-height: 300px; max-height: 400px; overflow-y: auto; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word; font-size: 0.95rem; color: #d1d5f0; }
+    
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 30px; }
+    .metric-card { background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.3); border-radius: 12px; padding: 20px; text-align: center; }
+    .metric-label { color: #a4b0d6; font-size: 0.9rem; margin-bottom: 8px; }
+    .metric-value { font-size: 2.5rem; font-weight: bold; color: #10b981; }
+    .metric-value.warning { color: #f59e0b; }
+    .metric-value.danger { color: #ef4444; }
+    
+    .suggestions-section { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 24px; margin-bottom: 30px; }
+    .suggestions-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 20px; color: #c7d3ef; }
+    .suggestion-item { background: rgba(255,255,255,0.02); border-left: 3px solid #6366f1; padding: 16px; margin-bottom: 12px; border-radius: 4px; }
+    .suggestion-issue { font-weight: 600; color: #fbbf24; margin-bottom: 8px; }
+    .suggestion-fix { color: #d1d5f0; font-size: 0.95rem; }
+    
+    .power-verbs { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 24px; margin-bottom: 30px; }
+    .power-verbs-title { font-size: 1.3rem; font-weight: bold; margin-bottom: 16px; color: #c7d3ef; }
+    .verb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .verb-tag { background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(52,211,153,0.2)); border: 1px solid rgba(16,185,129,0.3); padding: 12px; border-radius: 8px; text-align: center; color: #86efac; font-weight: 500; font-size: 0.9rem; }
+    
+    .missing-sections { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 24px; }
+    .section-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 12px; color: #c7d3ef; }
+    .section-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .section-tag { background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.3); padding: 10px 16px; border-radius: 8px; color: #fecaca; font-weight: 500; font-size: 0.9rem; }
+    
+    @media (max-width: 768px) { .comparison-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🤖 AI CV Suggestions</h1>
+      <p>Paste your CV below to get weak verb improvements, better rewrite suggestions, power verbs, and ATS score boost estimates.</p>
+    </div>
+
+    <!-- Input Section -->
+    <div class="input-section">
+      <label class="input-label">📄 Paste Your CV Here</label>
+      <textarea id="cvInput" placeholder="Paste your entire CV here. The AI will find weak verbs, rewrite sentences, and estimate ATS boost."></textarea>
+      <div class="button-group">
+        <button class="btn-primary" onclick="analyzeCv()">🔍 Analyze & Get Suggestions</button>
+        <button class="btn-secondary" onclick="clearAll()">Clear</button>
+      </div>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading" id="loadingState">
+      <div class="spinner"></div>
+      <p style="margin-top: 16px; color: #a4b0d6;">Analyzing your CV...</p>
+    </div>
+
+    <!-- Results Section -->
+    <div class="results-section" id="resultsSection">
+      <!-- Metrics -->
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-label">Issues Found</div>
+          <div class="metric-value warning" id="issuesCount">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Estimated ATS Boost</div>
+          <div class="metric-value" id="boostEstimate">0%</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Missing Sections</div>
+          <div class="metric-value danger" id="missingSectionCount">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Total Lines</div>
+          <div class="metric-value" id="totalLines">0</div>
+        </div>
+      </div>
+
+      <!-- Original vs Rewritten Comparison -->
+      <div class="comparison-grid">
+        <div class="cv-box">
+          <h3>📋 Original CV</h3>
+          <div class="cv-content" id="originalCv"></div>
+        </div>
+        <div class="cv-box">
+          <h3>✨ Rewritten CV</h3>
+          <div class="cv-content" id="rewrittenCv"></div>
+        </div>
+      </div>
+
+      <!-- Suggestions -->
+      <div class="suggestions-section" id="suggestionsBox">
+        <div class="suggestions-title">💡 Improvement Suggestions</div>
+        <div id="suggestionsList"></div>
+      </div>
+
+      <!-- Power Verbs -->
+      <div class="power-verbs">
+        <div class="power-verbs-title">⚡ Power Verbs Library</div>
+        <p style="color: #a4b0d6; margin-bottom: 16px; font-size: 0.95rem;">Use these strong action verbs to start your bullet points:</p>
+        <div class="verb-grid" id="powerVerbsGrid"></div>
+      </div>
+
+      <!-- Missing Sections -->
+      <div class="missing-sections" id="missingSectionsBox" style="display: none;">
+        <div class="section-title">⚠️ Missing Sections</div>
+        <div class="section-list" id="missingSectionsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = '/api/ai-suggestions';
+
+    async function analyzeCv() {
+      const cvText = document.getElementById('cvInput').value.trim();
+      const errorMsg = document.getElementById('errorMsg');
+      
+      if (!cvText || cvText.length < 50) {
+        errorMsg.textContent = '❌ Error: Please paste a CV with at least 50 characters.';
+        errorMsg.classList.add('show');
+        return;
+      }
+      
+      errorMsg.classList.remove('show');
+      document.getElementById('loadingState').style.display = 'block';
+      document.getElementById('resultsSection').classList.remove('show');
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cv_text: cvText })
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || 'Analysis failed');
+        }
+
+        const results = await response.json();
+        displayResults(cvText, results);
+      } catch (error) {
+        errorMsg.textContent = '❌ Error: ' + error.message;
+        errorMsg.classList.add('show');
+      } finally {
+        document.getElementById('loadingState').style.display = 'none';
+      }
+    }
+
+    function displayResults(original, results) {
+      // Metrics
+      document.getElementById('issuesCount').textContent = results.issues_count;
+      document.getElementById('boostEstimate').textContent = results.score_boost_est + '%';
+      document.getElementById('missingSectionCount').textContent = results.missing_sections.length;
+      document.getElementById('totalLines').textContent = results.original_lines;
+
+      // Original vs Rewritten
+      document.getElementById('originalCv').textContent = original;
+      document.getElementById('rewrittenCv').textContent = results.rewritten_cv;
+
+      // Suggestions
+      const suggestionsList = document.getElementById('suggestionsList');
+      suggestionsList.innerHTML = '';
+      if (results.suggestions && results.suggestions.length > 0) {
+        results.suggestions.forEach(sug => {
+          const suggDiv = document.createElement('div');
+          suggDiv.className = 'suggestion-item';
+          suggDiv.innerHTML = `
+            <div class="suggestion-issue">🔍 ${sug.issue}</div>
+            <div class="suggestion-fix">✅ ${sug.fix}</div>
+          `;
+          suggestionsList.appendChild(suggDiv);
+        });
+      } else {
+        suggestionsList.innerHTML = '<p style="color: #10b981;">✅ Great! Your CV looks well-structured!</p>';
+      }
+
+      // Power Verbs
+      const verbGrid = document.getElementById('powerVerbsGrid');
+      verbGrid.innerHTML = '';
+      results.power_verbs.forEach(verb => {
+        const verbTag = document.createElement('div');
+        verbTag.className = 'verb-tag';
+        verbTag.textContent = verb;
+        verbGrid.appendChild(verbTag);
+      });
+
+      // Missing Sections
+      const missingSectionBox = document.getElementById('missingSectionsBox');
+      if (results.missing_sections && results.missing_sections.length > 0) {
+        missingSectionBox.style.display = 'block';
+        const sectionList = document.getElementById('missingSectionsList');
+        sectionList.innerHTML = '';
+        results.missing_sections.forEach(sec => {
+          const tag = document.createElement('div');
+          tag.className = 'section-tag';
+          tag.textContent = sec;
+          sectionList.appendChild(tag);
+        });
+      } else {
+        missingSectionBox.style.display = 'none';
+      }
+
+      // Show results
+      document.getElementById('resultsSection').classList.add('show');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearAll() {
+      document.getElementById('cvInput').value = '';
+      document.getElementById('resultsSection').classList.remove('show');
+      document.getElementById('errorMsg').classList.remove('show');
+    }
+  </script>
+</body>
+</html>
